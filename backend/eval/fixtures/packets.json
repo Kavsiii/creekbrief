@@ -1,0 +1,49 @@
+[
+  [
+    "mill-01",
+    "Mill Reach",
+    "access",
+    "Mill footpath memo",
+    "2025-09-13",
+    "Northbank Works",
+    "The mill footpath has a six-metre bypass along the eastern bank."
+  ],
+  [
+    "mill-mirror",
+    "Mill Reach",
+    "access",
+    "Copied footpath memo",
+    "2025-09-20",
+    "Town Bulletin",
+    "The mill footpath has a six-metre bypass along the eastern bank."
+  ],
+  [
+    "mill-02",
+    "Mill Reach",
+    "habitat",
+    "May pool survey",
+    "2025-05-07",
+    "Water Board",
+    "Temperature loggers above and below the culvert overlapped for 16 days."
+  ],
+  [
+    "mill-03",
+    "Mill Reach",
+    "habitat",
+    "Logger correction",
+    "2025-06-01",
+    "Water Board",
+    "A logger swap reduced the valid overlap to 12 days.",
+    "",
+    "mill-02"
+  ],
+  [
+    "mill-04",
+    "Mill Reach",
+    "maintenance",
+    "Grate notes",
+    "2025-07-19",
+    "Parks Crew",
+    "The downstream grate needed clearing twice in June."
+  ]
+]
