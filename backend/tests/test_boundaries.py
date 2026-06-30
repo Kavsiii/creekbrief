@@ -23,3 +23,15 @@ def test_serial_and_parallel_have_the_same_sources():
         assert set(serial["citations"]) == set(parallel["citations"])
         assert keys(serial) == keys(parallel)
     asyncio.run(run())
+
+
+def test_live_source_filter_is_exact_and_https(tmp_path):
+    import asyncio
+    import json
+    from app.research.search import approved
+
+    manifest = tmp_path / "live.json"
+    manifest.write_text(json.dumps([{"watershed":"Mill Reach", "facet":"access", "url": url}
+                                   for url in ("http://reports.test/source", "https://reports.test.other.test/source")]))
+    search = approved(manifest, ["reports.test"])
+    assert asyncio.run(search("Mill Reach", "access", 1, 2)) == []
