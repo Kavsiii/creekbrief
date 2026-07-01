@@ -18,13 +18,14 @@ def accepts(expected, outcomes, round_number, finding):
 
 
 class Research(Workflow):
-    def __init__(self, search, workers=3, rounds=2, reads=3, budget=30):
+    def __init__(self, search, workers=3, rounds=2, reads=3, budget=30, planner=None):
         super().__init__(timeout=budget + 3)
         self.search = search
         self.slots = asyncio.Semaphore(workers)
         self.rounds = rounds
         self.reads = reads
         self.budget = budget
+        self.planner = planner
 
     async def queue(self, ctx, facets, round_number, district, deadline):
         keys = [f"{round_number}:{facet}" for facet in facets]
@@ -44,7 +45,14 @@ class Research(Workflow):
         await ctx.store.set("outcomes", {})
         deadline = monotonic() + self.budget
         await ctx.store.set("deadline", deadline)
-        await self.queue(ctx, FACETS, 1, candidates[0], deadline)
+        facets = FACETS
+        if self.planner:
+            try:
+                async with asyncio.timeout(min(6, self.budget / 2)):
+                    facets = await self.planner(question, FACETS)
+            except TimeoutError:
+                pass
+        await self.queue(ctx, facets, 1, candidates[0], deadline)
 
     @step(num_workers=3)
     async def read(self, ev: Task) -> Finding:

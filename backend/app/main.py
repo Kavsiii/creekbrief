@@ -12,9 +12,9 @@ from app.research.search import ROOT, approved, fixtures, packets
 from app.research.workflow import Research
 
 
-async def research(question, lookup, workers, rounds=2, reads=3, budget=30):
+async def research(question, lookup, workers, rounds=2, reads=3, budget=30, planner=None):
     started = monotonic()
-    result = await Research(lookup, workers=workers, rounds=rounds, reads=reads, budget=budget).run(question=question)
+    result = await Research(lookup, workers=workers, rounds=rounds, reads=reads, budget=budget, planner=planner).run(question=question)
     return {"question": question, "workers": workers, "elapsed_ms": round((monotonic() - started) * 1000, 2),
             **result}
 
@@ -33,6 +33,7 @@ def main():
     parser.add_argument("--workers", type=int, default=int(getenv("RESEARCH_WORKERS", "3")))
     parser.add_argument("--fail-facet", choices=["access", "habitat", "maintenance"])
     parser.add_argument("--manifest", type=Path)
+    parser.add_argument("--model-plan", action="store_true")
     parser.add_argument("--allow-host", action="append", default=[])
     args = parser.parse_args()
     if not 1 <= args.workers <= 3 or (args.fixture and args.manifest):
@@ -46,7 +47,10 @@ def main():
     if not 1 <= rounds <= 2 or not 1 <= reads <= 3 or not 0 < budget <= 120:
         parser.error("Check the round, read and time limits.")
     try:
-        result = asyncio.run(research(args.question, lookup, args.workers, rounds, reads, budget))
+        from shared.llm import planner
+
+        model = planner(getenv("GEMINI_API_KEY", ""), getenv("ANSWER_MODEL", "")) if args.model_plan else None
+        result = asyncio.run(research(args.question, lookup, args.workers, rounds, reads, budget, model))
     except (ValueError, RuntimeError) as exc:
         parser.error(str(exc))
     target = ROOT / (getenv("OUTPUT_DIR") or "output/runs") / uuid4().hex[:12]
